@@ -1,9 +1,7 @@
-# Pi_Home_Server
-Raspberry Pi 및 Linux 기반 홈 서버
 # Pi-Home-Server
 > Raspberry Pi 기반 Linux 홈 서버 인프라 구축 및 운영
 
-물리적 하드웨어(Raspberry Pi) 위에 Linux 기반 서버 인프라를 직접 설계·구축·운영하는 프로젝트. 단순 설치를 넘어 네트워크 트래픽 제어 및 외부 연동 인프라 구조 이해를 목표로 함.
+물리적 하드웨어(Raspberry Pi) 위에 Linux 기반 서버 인프라를 직접 설계·구축·운영하는 프로젝트.
 
 ---
 
@@ -26,12 +24,15 @@ graph TD
 ![Linux](https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black)
 ![Pi-hole](https://img.shields.io/badge/-Pi--hole-96060C?logo=pi-hole&logoColor=white)
 ![Jellyfin](https://img.shields.io/badge/-Jellyfin-00A4DC?logo=jellyfin&logoColor=white)
+![Shell Script](https://img.shields.io/badge/-Shell_Script-4EAA25?logo=gnu-bash&logoColor=white)
+![Python](https://img.shields.io/badge/-Python-3776AB?logo=python&logoColor=white)
 
 | 분류 | 내용 |
 |---|---|
 | OS | Raspberry Pi OS (Debian 기반) |
-| Networking | TCP/IP, DNS, Port Forwarding, Static IP |
+| Networking | TCP/IP, DNS, Port Forwarding, Static IP, ufw |
 | Services | Pi-hole (DNS Sinkhole), Jellyfin (Media Server) |
+| 자동화 | Bash Shell Script, Python, systemd |
 
 ---
 
@@ -50,6 +51,20 @@ graph TD
 ### 3. Jellyfin — 미디어 서버 외부 연동
 - 공유기 포트 포워딩 + ufw 인바운드 정책 설정으로 외부망 접근 구현
 - 스트리밍 부하 시 CPU/MEM/대역폭 리소스 모니터링
+
+### 4. 서버 모니터링 자동화
+- `pi_status.sh` — CPU 사용률·온도, 메모리·디스크, 서비스 상태, 네트워크 IP 일괄 출력
+- `pi_alert.sh` — 1분 주기 임계값 감시, 초과 시 Telegram 알림 (1시간 cooldown으로 중복 방지)
+- `pi_bot.py` — Telegram `/status` 명령어로 온디맨드 상태 조회
+- systemd service로 부팅 시 자동 시작, 크래시 시 자동 재시작
+
+| 파일 | 역할 |
+|---|---|
+| `pi_status.sh` | 수동 상태 출력 |
+| `pi_alert.sh` | 임계값 기반 자동 알림 (CPU 80% / 온도 70°C / 메모리 90% / 디스크 90%) |
+| `pi_bot.py` | Telegram 봇 (명령어 수신) |
+| `pi-alert.service` | pi_alert 데몬 등록 |
+| `pi-bot.service` | pi_bot 데몬 등록 |
 
 ---
 
